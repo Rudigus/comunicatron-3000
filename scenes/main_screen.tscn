@@ -1,0 +1,98 @@
+[gd_scene load_steps=3 format=3 uid="uid://d0opfdynae2aq"]
+
+[ext_resource type="Script" uid="uid://brxdqpctru11b" path="res://scripts/main_screen.gd" id="1_7fvvs"]
+[ext_resource type="Script" uid="uid://d2xhmf1lowsw3" path="res://scripts/float_input.gd" id="2_kusfh"]
+
+[node name="MainScreen" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_7fvvs")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 50
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer2/VBoxContainer"]
+layout_mode = 2
+text = "Latitude"
+
+[node name="LatitudeInput" type="LineEdit" parent="VBoxContainer/HBoxContainer2/VBoxContainer"]
+layout_mode = 2
+script = ExtResource("2_kusfh")
+min_value = -90.0
+max_value = 90.0
+metadata/_custom_type_script = "uid://d2xhmf1lowsw3"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer2/VBoxContainer2"]
+layout_mode = 2
+text = "Longitude"
+
+[node name="LongitudeInput" type="LineEdit" parent="VBoxContainer/HBoxContainer2/VBoxContainer2"]
+layout_mode = 2
+script = ExtResource("2_kusfh")
+min_value = -180.0
+max_value = 180.0
+metadata/_custom_type_script = "uid://d2xhmf1lowsw3"
+
+[node name="OnlineToggle" type="CheckButton" parent="VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "Online"
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer2/VBoxContainer3"]
+layout_mode = 2
+text = "Raio de alcance"
+
+[node name="RangeRadiusInput" type="SpinBox" parent="VBoxContainer/HBoxContainer2/VBoxContainer3"]
+layout_mode = 2
+max_value = 2e+07
+value = 10.0
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(300, 400)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+
+[node name="Contact" type="HBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Contact"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rodrigo"
+
+[node name="Label2" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Contact"]
+layout_mode = 2
+text = "Online"
+
+[node name="Button" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Conversar"
+
+[connection signal="value_changed" from="VBoxContainer/HBoxContainer2/VBoxContainer3/RangeRadiusInput" to="." method="_on_range_radius_input_value_changed"]
