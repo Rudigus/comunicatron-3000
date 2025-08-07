@@ -9,9 +9,12 @@ var main_screen = preload("res://scenes/main_screen.tscn")
 
 func _on_button_pressed() -> void:
 	var user = User.new()
-	user.name = name_input.text
+	if name_input.text != "":
+		user.name = name_input.text
+	else:
+		user.name = "Anônimo"
 	user.latitude = latitude_input.value
 	user.longitude = longitude_input.value
-	user.isOnline = online_toggle.button_pressed
+	user.is_online = online_toggle.button_pressed
 	Globals.local_user = user
 	get_tree().change_scene_to_packed(main_screen)

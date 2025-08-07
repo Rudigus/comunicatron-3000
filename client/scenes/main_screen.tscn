@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://d0opfdynae2aq"]
+[gd_scene load_steps=4 format=3 uid="uid://d0opfdynae2aq"]
 
 [ext_resource type="Script" uid="uid://brxdqpctru11b" path="res://scripts/main_screen.gd" id="1_7fvvs"]
 [ext_resource type="Script" uid="uid://d2xhmf1lowsw3" path="res://scripts/float_input.gd" id="2_kusfh"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_kusfh"]
+font_size = 32
 
 [node name="MainScreen" type="CenterContainer"]
 anchors_preset = 15
@@ -14,6 +17,11 @@ script = ExtResource("1_7fvvs")
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
 theme_override_constants/separation = 50
+
+[node name="NomeUsuarioLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+label_settings = SubResource("LabelSettings_kusfh")
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -75,20 +83,8 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer"]
+[node name="ContactList" type="VBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer"]
 layout_mode = 2
-
-[node name="Contact" type="HBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Contact"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Rodrigo"
-
-[node name="Label2" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Contact"]
-layout_mode = 2
-text = "Online"
 
 [node name="Button" type="Button" parent="VBoxContainer"]
 layout_mode = 2
