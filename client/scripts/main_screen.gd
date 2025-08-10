@@ -22,10 +22,12 @@ func _ready() -> void:
 	latitude_input.text = str(Globals.local_user.latitude)
 	longitude_input.text = str(Globals.local_user.longitude)
 	online_toggle.set_pressed_no_signal(Globals.local_user.is_online)
+	range_radius = range_radius_input.value
 	
 	latitude_input.text_submitted.connect(_user_did_change)
 	longitude_input.text_submitted.connect(_user_did_change)
 	online_toggle.toggled.connect(_user_did_change)
+	range_radius_input.value_changed.connect(_user_did_change)
 	
 	var node = ClientAPI.new()
 	node.name = rpc_node_name
@@ -62,4 +64,8 @@ func _update_contact_list(user_dict: Dictionary[int, User]):
 	for user_key in user_dict.keys():
 		if user_key == multiplayer.get_unique_id():
 			continue
-		_add_contact_entry(user_dict[user_key])
+		var user = user_dict[user_key]
+		var users_distance = LocationHelper.haversine(Globals.local_user.latitude, 
+				Globals.local_user.longitude, user.latitude, user.longitude)
+		if users_distance <= range_radius:
+			_add_contact_entry(user)
