@@ -41,41 +41,43 @@ func _ready() -> void:
 	client_api.should_add_contact_entry.connect(_add_contact_entry)
 	client_api.should_update_contact_list.connect(_update_contact_list)
 	# Hosting contact messaging server
-	#if chat_multiplayer == null:
-		## Opening to handle other player's chat requests
-		#self.chat_multiplayer = SceneMultiplayer.new()
-		#var peer = ENetMultiplayerPeer.new()
-		#
-		#var server_created = false
-		#var port = SERVER_PORT
-		#while not server_created:
-			#port += 1
-			#var error = peer.create_server(port, 2)
-			#if error == 0:
-				#server_created = true
-		#
-		#self.chat_multiplayer.multiplayer_peer = peer
-		#Globals.local_user.server_port = port
-		#var path = "%s/Chat" % self.get_path()
+	if chat_multiplayer == null:
+		# Opening to handle other player's chat requests
+		self.chat_multiplayer = SceneMultiplayer.new()
+		var peer = ENetMultiplayerPeer.new()
+		
+		var server_created = false
+		var port = SERVER_PORT
+		while not server_created:
+			port += 1
+			var error = peer.create_server(port, 2)
+			if error == 0:
+				server_created = true
+		
+		self.chat_multiplayer.multiplayer_peer = peer
+		Globals.local_user.server_port = port
+		var path = "%s/Chat" % self.get_path()
 		#chat_multiplayer.root_path = path
 		#get_tree().set_multiplayer(chat_multiplayer, path)
-		#print("Cliente %d criou um servidor na porta %d" \
-				#% [multiplayer.get_unique_id(), port])
+		print("Usuário %s criou um servidor na porta %d" \
+				% [Globals.local_user.name, port])
 	# Connection to the "lobby" server
 	var client_peer = ENetMultiplayerPeer.new()
 	client_peer.create_client(SERVER_ADDRESS, SERVER_PORT)
 	multiplayer.multiplayer_peer = client_peer
+	Globals.local_user.network_id = multiplayer.get_unique_id()
 
 func _on_range_radius_input_value_changed(value: float) -> void:
 	range_radius = range_radius_input.value
 
-func _add_contact_entry(id: int, user: User):
+func _add_contact_entry(id: int, user: User, distance: float):
 	var node = contact.instantiate()
 	node.get_node("HBoxContainer/Name").text = user.name
 	if user.is_online:
 		node.get_node("HBoxContainer/Status").text = "Online"
 	else:
 		node.get_node("HBoxContainer/Status").text = "Offline"
+	node.set_current_distance(distance, range_radius)
 	node.has_been_clicked.connect(contact_has_been_clicked)
 	node.user = user
 	contact_list.add_child(node)
@@ -95,14 +97,15 @@ func _update_contact_list(user_dict: Dictionary[int, User]):
 		var user = user_dict[user_key]
 		var users_distance = LocationHelper.haversine(Globals.local_user.latitude, 
 				Globals.local_user.longitude, user.latitude, user.longitude)
-		if users_distance <= range_radius:
-			_add_contact_entry(user_key, user)
+		_add_contact_entry(user_key, user, users_distance)
 
 func contact_has_been_clicked(name: String):
-	if not contact_list.get_node(name).is_clicked:
+	var contact = contact_list.get_node(name) as Contact
+	if not contact.is_clicked or not contact.user.is_online \
+			or not contact.is_reachable(range_radius):
 		open_chat_button.disabled = true
-		return
-	open_chat_button.disabled = false
+	else:
+		open_chat_button.disabled = false
 	for child in contact_list.get_children():
 		if child.name != name and child.is_clicked:
 			child.flip_state()
@@ -116,7 +119,8 @@ func get_selected_contact() -> Contact:
 func _on_open_chat_button_pressed() -> void:
 	if chat.visible:
 		chat.visible = false
-		chat_multiplayer.multiplayer_peer.close()
+		chat.remover_todas_mensagens()
+		#chat_multiplayer.multiplayer_peer.close()
 		return
 	var contact = get_selected_contact()
 	
@@ -127,4 +131,6 @@ func _on_open_chat_button_pressed() -> void:
 				#[contact.user.name, contact.user.server_port])
 		#return
 	#self.chat_multiplayer.multiplayer_peer = peer
+	chat.id_destinatario = contact.user.network_id
+	chat.recuperar_mensagens()
 	chat.visible = true

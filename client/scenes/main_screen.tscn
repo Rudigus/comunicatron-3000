@@ -107,5 +107,5 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 
-[connection signal="value_changed" from="CenterContainer/VBoxContainer/HBoxContainer2/VBoxContainer3/RangeRadiusInput" to="CenterContainer" method="_on_range_radius_input_value_changed"]
+[connection signal="value_changed" from="CenterContainer/VBoxContainer/HBoxContainer2/VBoxContainer3/RangeRadiusInput" to="." method="_on_range_radius_input_value_changed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/OpenChatButton" to="." method="_on_open_chat_button_pressed"]
