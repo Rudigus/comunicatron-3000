@@ -1,20 +1,24 @@
-extends CenterContainer
+extends MarginContainer
 
 const SERVER_ADDRESS = "localhost"
 const SERVER_PORT = 2232
 const rpc_node_name = "RPCNode"
+const chat_rpc_node_name = "ChatRPC"
 
-@onready var nome_usuario_label: Label = $VBoxContainer/NomeUsuarioLabel
-@onready var latitude_input: FloatInput = $VBoxContainer/HBoxContainer2/VBoxContainer/LatitudeInput
-@onready var longitude_input: FloatInput = $VBoxContainer/HBoxContainer2/VBoxContainer2/LongitudeInput
-@onready var online_toggle: CheckButton = $VBoxContainer/HBoxContainer2/OnlineToggle
-@onready var range_radius_input: SpinBox = $VBoxContainer/HBoxContainer2/VBoxContainer3/RangeRadiusInput
-@onready var contact_list: VBoxContainer = $VBoxContainer/PanelContainer/MarginContainer/ContactList
+@onready var nome_usuario_label: Label = $CenterContainer/VBoxContainer/NomeUsuarioLabel
+@onready var latitude_input: FloatInput = $CenterContainer/VBoxContainer/HBoxContainer2/VBoxContainer/LatitudeInput
+@onready var longitude_input: FloatInput = $CenterContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/LongitudeInput
+@onready var online_toggle: CheckButton = $CenterContainer/VBoxContainer/HBoxContainer2/OnlineToggle
+@onready var range_radius_input: SpinBox = $CenterContainer/VBoxContainer/HBoxContainer2/VBoxContainer3/RangeRadiusInput
+@onready var contact_list: VBoxContainer = $CenterContainer/VBoxContainer/PanelContainer/MarginContainer/ContactList
+@onready var open_chat_button: Button = $CenterContainer/VBoxContainer/OpenChatButton
+@onready var chat: ChatRPC = $Chat
 
 const contact = preload("res://scenes/contact.tscn")
 
 var range_radius: int = 0
 var client_api: ClientAPI
+var chat_multiplayer: SceneMultiplayer
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -23,6 +27,7 @@ func _ready() -> void:
 	longitude_input.text = str(Globals.local_user.longitude)
 	online_toggle.set_pressed_no_signal(Globals.local_user.is_online)
 	range_radius = range_radius_input.value
+	chat.nome_dono = Globals.local_user.name
 	
 	latitude_input.text_submitted.connect(_user_did_change)
 	longitude_input.text_submitted.connect(_user_did_change)
@@ -35,7 +40,28 @@ func _ready() -> void:
 	client_api = node
 	client_api.should_add_contact_entry.connect(_add_contact_entry)
 	client_api.should_update_contact_list.connect(_update_contact_list)
-	
+	# Hosting contact messaging server
+	#if chat_multiplayer == null:
+		## Opening to handle other player's chat requests
+		#self.chat_multiplayer = SceneMultiplayer.new()
+		#var peer = ENetMultiplayerPeer.new()
+		#
+		#var server_created = false
+		#var port = SERVER_PORT
+		#while not server_created:
+			#port += 1
+			#var error = peer.create_server(port, 2)
+			#if error == 0:
+				#server_created = true
+		#
+		#self.chat_multiplayer.multiplayer_peer = peer
+		#Globals.local_user.server_port = port
+		#var path = "%s/Chat" % self.get_path()
+		#chat_multiplayer.root_path = path
+		#get_tree().set_multiplayer(chat_multiplayer, path)
+		#print("Cliente %d criou um servidor na porta %d" \
+				#% [multiplayer.get_unique_id(), port])
+	# Connection to the "lobby" server
 	var client_peer = ENetMultiplayerPeer.new()
 	client_peer.create_client(SERVER_ADDRESS, SERVER_PORT)
 	multiplayer.multiplayer_peer = client_peer
@@ -43,13 +69,15 @@ func _ready() -> void:
 func _on_range_radius_input_value_changed(value: float) -> void:
 	range_radius = range_radius_input.value
 
-func _add_contact_entry(user: User):
+func _add_contact_entry(id: int, user: User):
 	var node = contact.instantiate()
-	node.get_node("Name").text = user.name
+	node.get_node("HBoxContainer/Name").text = user.name
 	if user.is_online:
-		node.get_node("Status").text = "Online"
+		node.get_node("HBoxContainer/Status").text = "Online"
 	else:
-		node.get_node("Status").text = "Offline"
+		node.get_node("HBoxContainer/Status").text = "Offline"
+	node.has_been_clicked.connect(contact_has_been_clicked)
+	node.user = user
 	contact_list.add_child(node)
 
 func _user_did_change(argument):
@@ -68,4 +96,35 @@ func _update_contact_list(user_dict: Dictionary[int, User]):
 		var users_distance = LocationHelper.haversine(Globals.local_user.latitude, 
 				Globals.local_user.longitude, user.latitude, user.longitude)
 		if users_distance <= range_radius:
-			_add_contact_entry(user)
+			_add_contact_entry(user_key, user)
+
+func contact_has_been_clicked(name: String):
+	if not contact_list.get_node(name).is_clicked:
+		open_chat_button.disabled = true
+		return
+	open_chat_button.disabled = false
+	for child in contact_list.get_children():
+		if child.name != name and child.is_clicked:
+			child.flip_state()
+
+func get_selected_contact() -> Contact:
+	for child in contact_list.get_children():
+		if child.is_clicked:
+			return child
+	return null
+
+func _on_open_chat_button_pressed() -> void:
+	if chat.visible:
+		chat.visible = false
+		chat_multiplayer.multiplayer_peer.close()
+		return
+	var contact = get_selected_contact()
+	
+	#var peer = ENetMultiplayerPeer.new()
+	#var error = peer.create_client(SERVER_ADDRESS, contact.user.server_port)
+	#if error != 0:
+		#print("Não foi possível se conectar ao contato %s na porta %d." % \
+				#[contact.user.name, contact.user.server_port])
+		#return
+	#self.chat_multiplayer.multiplayer_peer = peer
+	chat.visible = true
